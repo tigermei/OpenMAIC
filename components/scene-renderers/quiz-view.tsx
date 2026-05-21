@@ -26,6 +26,7 @@ import { gradeChoiceQuestions, isShortAnswer, type QuestionResult } from '@/lib/
 import {
   clearSubmitted,
   draftKey,
+  exportQuizToJson,
   readSubmittedState,
   writeSubmittedAnswers,
   writeSubmittedResults,
@@ -717,7 +718,8 @@ export function QuizView({ questions, sceneId }: QuizViewProps) {
     setPhase('grading');
     clearAnswersCache();
     writeSubmittedAnswers(sceneId, answers);
-  }, [clearAnswersCache, answers, sceneId]);
+    exportQuizToJson(sceneId, questions, answers);
+  }, [clearAnswersCache, answers, sceneId, questions]);
 
   // When entering grading phase, grade choice questions locally + call API for short-answer
   useEffect(() => {

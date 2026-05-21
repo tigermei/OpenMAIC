@@ -1,4 +1,5 @@
 import type { QuestionResult } from '@/lib/quiz/grading';
+import type { QuizQuestion } from '@/lib/types/stage';
 
 /**
  * Quiz state persistence in localStorage, keyed per scene.
@@ -123,4 +124,36 @@ export function clearAllForScene(sceneId: string): void {
   safeRemove(DRAFT_KEY_PREFIX + sceneId);
   safeRemove(ANSWERS_KEY_PREFIX + sceneId);
   safeRemove(RESULTS_KEY_PREFIX + sceneId);
+}
+
+export interface QuizExportData {
+  sceneId: string;
+  exportedAt: string;
+  questions: QuizQuestion[];
+  userAnswers: QuizAnswers;
+}
+
+export function exportQuizToJson(
+  sceneId: string,
+  questions: QuizQuestion[],
+  answers: QuizAnswers,
+): void {
+  const exportData: QuizExportData = {
+    sceneId,
+    exportedAt: new Date().toISOString(),
+    questions,
+    userAnswers: answers,
+  };
+
+  const json = JSON.stringify(exportData, null, 2);
+  const blob = new Blob([json], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `quiz-${sceneId}-${Date.now()}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
 }
